@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PortPeek — who is using that port? A macOS menu-bar port & process viewer</title>
+<meta name="description" content="PortPeek is a free macOS menu-bar app that shows every listening port, what is draining your battery, and your Docker containers, SSH tunnels and VMs. Free a stuck port in one click. Everything stays on your Mac.">
+<link rel="icon" href="assets/favicon.png">
+<link rel="apple-touch-icon" href="assets/icon.png">
+<meta name="theme-color" content="#06141a">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="theme.css">
+<script>try{var t=localStorage.getItem('theme-portpeek');if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body>
+<div class="progress" id="progress"></div>
+<canvas id="neurons" aria-hidden="true"></canvas>
+
+<header class="nav">
+  <a class="brand" href="#top"><img src="assets/icon.png" alt="" width="28" height="28"><span>PortPeek</span></a>
+  <nav>
+    <a href="#try">Try it</a>
+    <a href="#features">Features</a>
+    <a href="#safety">Safety</a>
+    <a href="#install">Install</a>
+    <button id="theme" class="ghost" aria-label="Toggle light and dark theme">Theme</button>
+    <a class="btn small" href="#download">Download</a>
+  </nav>
+</header>
+
+<main id="top">
+<section class="hero">
+  <div class="hero-copy">
+    <p class="eyebrow">macOS menu-bar app · free · private</p>
+    <h1 class="headline">See what&rsquo;s <span class="grad">listening</span> on your Mac.</h1>
+    <p class="lead">Who is using port 8080? What is eating your battery? Which container is still running? PortPeek answers from the menu bar, and frees the port when you need it. No terminal, no <code>lsof</code> incantations.</p>
+    <div class="cta">
+      <a class="btn big" href="#download">Download for Mac</a>
+      <a class="btn big outline" href="#try">Try it in your browser</a>
+    </div>
+    <p class="fine">Apple Silicon &amp; Intel · macOS 13 or later · under 1 MB</p>
+  </div>
+  <div class="stage" aria-label="Animated preview of PortPeek">
+    <img class="hero-icon" src="assets/icon.png" alt="" width="230" height="230">
+    <div class="popup">
+      <div class="p-search"><span class="mag"></span><span id="typed"></span><span class="caret"></span></div>
+      <ul id="results"></ul>
+      <div class="p-foot"><span>Ports</span><span>Busy</span><span>Dev</span><span>updates every 3 s</span></div>
+    </div>
+    <div class="orbit o1">Free port</div>
+    <div class="orbit o2">Battery hogs</div>
+    <div class="orbit o3">Docker</div>
+  </div>
+</section>
+
+<section class="stats" aria-label="At a glance">
+  <div class="stat"><b data-count="13">0</b><span>listening ports found on a typical dev Mac</span></div>
+  <div class="stat"><b data-count="3">0</b><span>tabs: Ports, Busy, Dev</span></div>
+  <div class="stat"><b data-count="3" data-suffix="s">0</b><span>second refresh, only while it&rsquo;s open</span></div>
+  <div class="stat"><b data-count="0">0</b><span>accounts, sign-ups or telemetry</span></div>
+</section>
+<div class="marquee" aria-hidden="true"><div class="marquee-track"><kbd>8080</kbd><span>who is using it?</span><kbd>SIGTERM</kbd><span>polite first</span><kbd>Docker</kbd><span>stop a container</span><kbd>ssh -L</kbd><span>close a tunnel</span><kbd>Battery</kbd><span>find the hog</span><kbd>localhost</kbd><span>open or copy</span><kbd>8080</kbd><span>who is using it?</span><kbd>SIGTERM</kbd><span>polite first</span><kbd>Docker</kbd><span>stop a container</span><kbd>ssh -L</kbd><span>close a tunnel</span><kbd>Battery</kbd><span>find the hog</span><kbd>localhost</kbd><span>open or copy</span></div></div>
+
+<section id="try" class="block">
+  <h2>Ask: <span class="grad">who is using port&hellip;?</span></h2>
+  <p class="sub">A live simulation of the Ports tab with sample data. Type a port or a process name, then free a port. Nothing here touches your computer.</p>
+  <div class="two">
+    <div class="play-col">
+      <label for="q">Port or process</label>
+      <input id="q" value="8080" spellcheck="false" autocomplete="off">
+      <div class="row"><button class="chip" data-q="3000">3000</button><button class="chip" data-q="5432">5432</button><button class="chip" data-q="8080">8080</button><button class="chip" data-q="443">443</button><button class="chip" data-q="9999">9999</button><button class="chip" id="reset">Reset</button></div>
+      <div id="verdict" class="verdict"></div>
+      <div id="toast" class="toast"></div>
+    </div>
+    <div class="play-col">
+      <label>Listening ports (sample)</label>
+      <table class="tbl"><thead><tr><th>Port</th><th>Process</th><th>Owner</th><th></th></tr></thead><tbody id="rows"></tbody></table>
+    </div>
+  </div>
+</section>
+
+<section id="features" class="block">
+  <h2>Everything that&rsquo;s <span class="grad">running</span>, one click away</h2>
+  <div class="grid">
+    <article class="card"><h3>Port radar</h3><p>Every listening TCP port with its process, PID, owner, whether it&rsquo;s localhost-only, plus CPU, memory and uptime.</p></article>
+    <article class="card"><h3>Who&rsquo;s using&hellip;?</h3><p>Type <i>8080</i> or a process name. You get a clear answer: used by whom, or free.</p></article>
+    <article class="card"><h3>Free a port safely</h3><p>Quit politely with SIGTERM, force quit with SIGKILL only after you confirm. System processes are protected.</p></article>
+    <article class="card"><h3>Battery &amp; memory hogs</h3><p>The Busy tab ranks apps by energy impact and memory, each with a quit button.</p></article>
+    <article class="card"><h3>Docker containers</h3><p>See what&rsquo;s running and stop a container in one click. Works with Docker Desktop and Rancher Desktop.</p></article>
+    <article class="card"><h3>SSH tunnels</h3><p>Spot forgotten <code>ssh -L / -R / -D</code> tunnels and close them.</p></article>
+    <article class="card"><h3>Virtual machines</h3><p>Lists running VMs from VMware Fusion, Parallels, UTM and Multipass (read-only).</p></article>
+    <article class="card"><h3>Open or copy</h3><p>Open <code>localhost:port</code> in your browser or copy it to the clipboard from any row.</p></article>
+    <article class="card"><h3>Light on your Mac</h3><p>It only refreshes every 3 seconds while its window is open. Closed means idle.</p></article>
+  </div>
+</section>
+
+<section id="safety" class="block privacy">
+  <h2>Built to be <span class="grad">hard to misuse</span></h2>
+  <ul class="checks">
+    <li>It only sees and stops <b>your own</b> processes. Anything owned by root needs <code>sudo</code>, and PortPeek tells you so instead of failing quietly.</li>
+    <li>It never touches system processes (PID 1 and below) or itself.</li>
+    <li>Quit sends SIGTERM first. Force quit (SIGKILL) always asks you to confirm.</li>
+    <li>No network access, no accounts, no analytics. It reads local process information only.</li>
+    <li>No special permissions needed: there&rsquo;s no Accessibility prompt and no Full Disk Access.</li>
+  </ul>
+</section>
+
+<section id="download" class="block dl">
+  <img src="assets/icon.png" alt="" width="96" height="96">
+  <h2>Get PortPeek</h2>
+  <p class="sub">Free for Mac. Drag to Applications and click the radar icon in your menu bar.</p>
+  <a class="btn big" id="dmg" href="https://github.com/avinashbhatv/portpeek/releases/latest/download/PortPeek.dmg" download>Download PortPeek.dmg</a>
+  <p class="fine">Version 1.0.0 · macOS 13+ · Apple Silicon &amp; Intel</p>
+  <div class="sha">
+    <span class="sha-label">SHA-256</span>
+    <code id="sha">dc3497ab308bb0247bb0323bbb2abded39dd1d19d98d4c6e6f7babccce49c3bf</code>
+    <button id="copySha" class="chip" type="button">Copy</button>
+  </div>
+  <p class="fine">Verify before you open it: <code>shasum -a 256 ~/Downloads/PortPeek.dmg</code> should print the same value.</p>
+  <p class="fine win"><b>Windows or Linux?</b> Not yet. PortPeek is a native macOS app.</p>
+</section>
+
+<section id="install" class="block">
+  <h2>Install in <span class="grad">three moves</span></h2>
+  <ol class="steps">
+    <li><b>Drag</b><span>Open the DMG and drag PortPeek into Applications.</span></li>
+    <li><b>Open once</b><span>macOS may say it&rsquo;s from an unidentified developer, because the app isn&rsquo;t notarized by Apple yet. Right-click PortPeek, choose <i>Open</i>, then <i>Open</i> again. You only do this once.</span></li>
+    <li><b>Peek</b><span>Click PortPeek in your menu bar. No permissions to grant. Docker and VM tools are found automatically.</span></li>
+  </ol>
+  <h3 class="mini">Questions</h3>
+  <details><summary>macOS says it can&rsquo;t be opened</summary><p>Right-click the app and choose Open. On macOS 15 you can also go to System Settings &rarr; Privacy &amp; Security and click <i>Open Anyway</i>. Or run <code>xattr -dr com.apple.quarantine /Applications/PortPeek.app</code> in Terminal.</p></details>
+  <details><summary>How do I know the download is genuine?</summary><p>Compare its SHA-256 checksum with the one shown above the download button (and in the release notes on GitHub). Run <code>shasum -a 256 ~/Downloads/PortPeek.dmg</code> in Terminal. If the values differ, don&rsquo;t open the file.</p></details>
+  <details><summary>Why can&rsquo;t I see or stop some processes?</summary><p>PortPeek runs as you, so it can only manage your own processes. Services owned by root need <code>sudo</code> from Terminal.</p></details>
+  <details><summary>The Docker section is empty</summary><p>Docker (or Rancher Desktop) must be running. PortPeek looks in the usual places, including <code>~/.rd/bin</code> and Homebrew.</p></details>
+  <details><summary>Does it slow my Mac down?</summary><p>No. It refreshes every 3 seconds only while its window is open, and does nothing when it&rsquo;s closed.</p></details>
+</section>
+</main>
+
+<footer>
+  <span class="pill">© 2026 - Avinash Bhat</span>
+  <p>PortPeek is a personal project. Not affiliated with Apple.</p>
+</footer>
+<script src="common.js"></script>
+<script src="demo.js"></script>
+</body>
+</html>

@@ -1,0 +1,3 @@
+:root{--a:#ffb340;--a2:#ff7a3d;--b:#2dd4bf;--ar:255 179 64;--br:45 212 191;--bg:#06141a;--bg2:#0b222b;--pill:#0e7490}
+[data-theme="light"]{--bg:#f2fbfa;--bg2:#ffffff;--a:#e8890c;--a2:#e8590c;--b:#0e9f8e;--ar:232 137 12;--br:14 159 142}
+.btn:not(.outline),.chip:hover,.chip.on{color:#10131f}
